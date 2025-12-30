@@ -22,6 +22,10 @@ export class GifsList {
     const clientHeight = scrollDiv.clientHeight;
     const scrollHeight = scrollDiv.scrollHeight;
     const isAtBottom = scrollTop + clientHeight + 300 >= scrollHeight;
+    if (isAtBottom) {
+      console.log('[Page] ', this.gifsService.trendingPage());
+      this.gifsService.loadTrendingGifs();
+    }
     console.log('isAtBottom', isAtBottom);
   }
 }

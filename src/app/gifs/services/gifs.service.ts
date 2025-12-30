@@ -11,7 +11,8 @@ export class GifsService {
   private http = inject(HttpClient);
 
   trendingGifs = signal<Gif[]>([]);
-  trendingGifsLoading = signal(true);
+  trendingGifsLoading = signal(false);
+  trendingPage = signal(0);
 
   searchHistory = signal<Record<string, Gif[]>>({});
   searchHistoryKeys = computed(() => {
@@ -34,18 +35,24 @@ export class GifsService {
     }
   }
 
-  loadTrendingGifs() {
+  loadTrendingGifs(page?: number) {
+    if (this.trendingGifsLoading()) return;
+
+    this.trendingGifsLoading.set(true);
+
     this.http
       .get<GiphyResponse>(`${environment.apiGiphyUrl}/gifs/trending`, {
         params: {
           api_key: environment.gifsApiKey,
           limit: 20,
+          offSet: this.trendingPage() * 20,
         },
       })
       .subscribe((resp) => {
         this.trendingGifsLoading.set(false);
         const gifs = GifMapper.mapGiphyItemsToGifArray(resp.data);
-        this.trendingGifs.set(gifs);
+        this.trendingGifs.update((currentGifs) => [...currentGifs, ...gifs]);
+        this.trendingPage.update((currentPage) => currentPage + 1);
       });
   }
 
