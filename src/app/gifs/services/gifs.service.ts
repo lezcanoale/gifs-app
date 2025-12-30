@@ -89,7 +89,6 @@ export class GifsService {
     for (let index = 0; index < this.trendingGifs().length; index += 3) {
       groups.push(this.trendingGifs().slice(index, index + 3));
     }
-    console.log('[Groups]', groups);
     return groups;
   });
 }

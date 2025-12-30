@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input, viewChild, ElementRef } from '@angular/core';
 import { GifsService } from '../../services/gifs.service';
 import { GifsListItem } from '../gifs-list-item/gifs-list-item';
 import { Gif, Image } from '../../interfaces/gifs.interface';
@@ -11,12 +11,17 @@ import { Gif, Image } from '../../interfaces/gifs.interface';
 export class GifsList {
   public gifsService = inject(GifsService);
   gifs = input.required<Gif[]>();
-  // public groupedImages = computed(() => {
-  //   const images = this.gifsService.images();
-  //   const groups = [];
-  //   for (let i = 0; i < images.length; i += 3) {
-  //     groups.push(images.slice(i, i + 3));
-  //   }
-  //   return groups;
-  // });
+  scrollDivRef = viewChild<ElementRef<HTMLDivElement>>('groupDiv');
+
+  onScroll(event: Event) {
+    const scrollDiv = this.scrollDivRef()?.nativeElement;
+    if (!scrollDiv) return;
+    //Medida de cuanto scroll hicimos
+    const scrollTop = scrollDiv.scrollTop;
+    //
+    const clientHeight = scrollDiv.clientHeight;
+    const scrollHeight = scrollDiv.scrollHeight;
+    const isAtBottom = scrollTop + clientHeight + 300 >= scrollHeight;
+    console.log('isAtBottom', isAtBottom);
+  }
 }
